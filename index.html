@@ -108,7 +108,8 @@
   #letter h1 {
     font-size: 24px; font-weight: 700; color: #4a3532; margin-bottom: 30px; letter-spacing: .04em;
   }
-  #letter p { margin-bottom: 28px; text-align: justify; white-space: pre-wrap; }
+  #letter p { margin-bottom: 28px; text-align: left; white-space: pre-wrap; }
+  #letter .clause { display: inline-block; vertical-align: top; }
   #letter .ch { opacity: 0; display: inline-block; transform: translateY(7px); filter: blur(2px); transition: opacity .34s ease, transform .34s ease, filter .34s ease; }
   #letter .ch.on { opacity: 1; transform: translateY(0); filter: blur(0); }
   .caret { display: inline-block; width: 2px; height: 1.05em; background: linear-gradient(#c9a86a, #96762f); vertical-align: -0.15em; margin-left: 2px; animation: blink .75s steps(1) infinite; }
@@ -215,15 +216,31 @@
 
   function prepare() {
     var blocks = Array.prototype.slice.call(document.querySelectorAll('[data-block]'));
+    var PUNCT = '，；。！？';
     blocks.forEach(function (b) {
       var text = b.textContent;
       b.textContent = '';
       b._spans = [];
+      var clause = document.createElement('span');
+      clause.className = 'clause';
+      b.appendChild(clause);
       text.split('').forEach(function (ch) {
-        if (ch === '\n') { b.appendChild(document.createElement('br')); b._spans.push(null); return; }
+        if (ch === '\n') {
+          b.appendChild(document.createElement('br'));
+          b._spans.push(null);
+          clause = document.createElement('span');
+          clause.className = 'clause';
+          b.appendChild(clause);
+          return;
+        }
         var s = document.createElement('span');
         s.className = 'ch'; s.textContent = ch;
-        b.appendChild(s); b._spans.push(s);
+        clause.appendChild(s); b._spans.push(s);
+        if (PUNCT.indexOf(ch) >= 0) {
+          clause = document.createElement('span');
+          clause.className = 'clause';
+          b.appendChild(clause);
+        }
       });
     });
     return blocks;
@@ -248,7 +265,7 @@
         if (ci >= spans.length) { bi++; setTimeout(nextBlock, PARA_PAUSE); return; }
         var s = spans[ci], ch = s.textContent;
         s.classList.add('on');
-        b.insertBefore(caret, s.nextSibling);
+        s.parentNode.insertBefore(caret, s.nextSibling);
         ci++;
         var d = SPEED + Math.random() * 40;
         if ('，。；！？'.indexOf(ch) >= 0) d += 190;
