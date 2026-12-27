@@ -134,10 +134,21 @@
     padding: 9px 22px; border-radius: 999px;
   }
   #replay.show { display: block; }
+  #musicBtn {
+    display: none; position: fixed; right: 16px; bottom: 16px; z-index: 5;
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    background: rgba(255,253,248,.9); border: 1px solid rgba(176,141,87,.65);
+    color: #96762f; font-size: 19px; line-height: 1;
+    box-shadow: 0 6px 18px rgba(120,84,70,.22);
+  }
+  #musicBtn.show { display: block; }
+  #musicBtn.off { color: #c3b096; text-decoration: line-through; }
 </style>
 </head>
 <body>
 <canvas id="dust"></canvas>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button id="musicBtn" aria-label="音樂開關">♪</button>
 
 <div class="stage">
   <!-- Envelope -->
@@ -278,7 +289,27 @@
 
   var blocks = prepare();
 
+  var bgm = document.getElementById('bgm');
+  var musicBtn = document.getElementById('musicBtn');
+  function startMusic() {
+    bgm.volume = 0;
+    var p = bgm.play();
+    if (p && p.catch) p.catch(function () {});
+    var v = 0;
+    var iv = setInterval(function () {
+      v = Math.min(0.85, v + 0.05);
+      bgm.volume = v;
+      if (v >= 0.85) clearInterval(iv);
+    }, 120);
+    musicBtn.classList.add('show');
+  }
+  musicBtn.addEventListener('click', function () {
+    if (bgm.paused) { bgm.play(); musicBtn.classList.remove('off'); }
+    else { bgm.pause(); musicBtn.classList.add('off'); }
+  });
+
   seal.addEventListener('click', function () {
+    startMusic();
     env.classList.add('open');
     setTimeout(function () {
       wrap.classList.add('gone');
