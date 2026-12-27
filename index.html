@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新年快樂</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: linear-gradient(160deg, #f7e8e6 0%, #fdf8f5 45%, #efe9f2 100%);
+    min-height: 100vh;
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    color: #3b2f2f;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 26px 14px 40px;
+  }
+  .paper {
+    width: 100%; max-width: 620px;
+    background: #fffdfb;
+    border: 1px solid #c9a39a;
+    outline: 1px solid #e5cfc9; outline-offset: 6px;
+    box-shadow: 0 14px 44px rgba(150,110,105,.18);
+    padding: 46px 30px 52px;
+    min-height: 70vh;
+    position: relative; overflow: hidden;
+  }
+  .ornament { display: flex; align-items: center; gap: 12px; margin: 0 auto 30px; max-width: 300px; }
+  .ornament .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #b76e79); }
+  .ornament .line.r { background: linear-gradient(90deg, #b76e79, transparent); }
+  .ornament .dia { width: 9px; height: 9px; background: #b76e79; transform: rotate(45deg); flex: none; }
+  .ornament .dia.big { width: 12px; height: 12px; }
+  #opener { text-align: center; padding: 60px 0 40px; }
+  #opener .for { font-size: 20px; letter-spacing: .35em; color: #8a6a64; margin-bottom: 26px; }
+  #openBtn {
+    font-family: inherit; font-size: 19px; letter-spacing: .15em;
+    color: #fffdfb; background: #b76e79; border: none; cursor: pointer;
+    padding: 15px 44px; border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(183,110,121,.35);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  #openBtn:active { transform: scale(.97); }
+  #letter { display: none; font-size: 19px; line-height: 2.05; }
+  #letter h1 { font-size: 22px; font-weight: 600; color: #4a3532; margin-bottom: 30px; }
+  #letter p { margin-bottom: 28px; text-align: justify; white-space: pre-wrap; }
+  #letter .sign { text-align: right; line-height: 1.9; color: #4a3532; margin-top: 40px; }
+  #letter .sign p { text-align: right; margin-bottom: 0; }
+  .caret { display: inline-block; width: 2px; height: 1.05em; background: #b76e79; vertical-align: -0.15em; margin-left: 2px; animation: blink .8s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .sparkle { position: absolute; top: -10px; color: #d9a0a8; opacity: 0; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 8% { opacity: .85; } 100% { transform: translateY(105vh) rotate(300deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="paper" id="paper">
+  <div class="ornament"><span class="line"></span><span class="dia"></span><span class="dia big"></span><span class="dia"></span><span class="line r"></span></div>
+
+  <div id="opener">
+    <div class="for">給 寶 寶 的 一 封 信</div>
+    <button id="openBtn">打開這封信</button>
+  </div>
+
+  <div id="letter">
+    <h1 data-type>寶寶：</h1>
+    <p data-type>第一句2027新年快樂，就是要給最在乎的人。</p>
+    <p data-type>認識妳才明白，甜不是轟轟烈烈，
+是日子再忙，心裡始終有一個人；
+是天冷時的一個擁抱，是晚歸時的一盞燈。</p>
+    <p data-type>謝謝妳陪我走過一大半的2026，
+我的世界因為有妳，安穩了許多。</p>
+    <p data-type>新的一年，不求什麼大富大貴，
+只願我們身體健康、心情平靜，
+還能牽著手，慢慢走很遠的路。</p>
+    <p data-type>一年比一年更懂妳，也一年比一年更愛妳。</p>
+    <div class="sign">
+      <p data-type>Steven</p>
+      <p data-type>2027年1月1日</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  var SPEED = 62;          // ms per character
+  var PARA_PAUSE = 420;    // pause between paragraphs
+  var btn = document.getElementById('openBtn');
+  var opener = document.getElementById('opener');
+  var letter = document.getElementById('letter');
+  var paper = document.getElementById('paper');
+
+  function sparkles() {
+    var marks = ['✦', '·', '❋', '✧'];
+    for (var i = 0; i < 22; i++) {
+      var s = document.createElement('span');
+      s.className = 'sparkle';
+      s.textContent = marks[i % marks.length];
+      s.style.left = (Math.random() * 96) + '%';
+      s.style.fontSize = (10 + Math.random() * 12) + 'px';
+      s.style.animationDuration = (5 + Math.random() * 6) + 's';
+      s.style.animationDelay = (Math.random() * 4) + 's';
+      paper.appendChild(s);
+      (function (el) { setTimeout(function () { el.remove(); }, 16000); })(s);
+    }
+  }
+
+  btn.addEventListener('click', function () {
+    opener.style.display = 'none';
+    letter.style.display = 'block';
+    sparkles();
+    var blocks = Array.prototype.slice.call(letter.querySelectorAll('[data-type]'));
+    var texts = blocks.map(function (b) { var t = b.textContent; b.textContent = ''; return t; });
+    var caret = document.createElement('span');
+    caret.className = 'caret';
+    var bi = 0;
+    function typeBlock() {
+      if (bi >= blocks.length) { if (caret.parentNode) caret.remove(); return; }
+      var el = blocks[bi], full = texts[bi], ci = 0;
+      el.appendChild(caret);
+      (function step() {
+        if (ci < full.length) {
+          var ch = full.charAt(ci++);
+          el.insertBefore(document.createTextNode(ch), caret);
+          var delay = SPEED;
+          if ('，。；！？'.indexOf(ch) >= 0) delay = SPEED + 170;
+          setTimeout(step, delay);
+        } else {
+          bi++;
+          setTimeout(typeBlock, PARA_PAUSE);
+        }
+      })();
+    }
+    typeBlock();
+  });
+</script>
+</body>
+</html>
