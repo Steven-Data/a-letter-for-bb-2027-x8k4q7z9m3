@@ -148,6 +148,7 @@
 <body>
 <canvas id="dust"></canvas>
 <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<audio id="voice" src="voice.mp3" preload="auto"></audio>
 <button id="musicBtn" aria-label="音樂開關">♪</button>
 
 <div class="stage">
@@ -291,18 +292,34 @@
 
   var bgm = document.getElementById('bgm');
   var musicBtn = document.getElementById('musicBtn');
+  var musicTarget = 0.85, musicStarted = false;
   function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
     bgm.volume = 0;
     var p = bgm.play();
     if (p && p.catch) p.catch(function () {});
-    var v = 0;
-    var iv = setInterval(function () {
-      v = Math.min(0.85, v + 0.05);
-      bgm.volume = v;
-      if (v >= 0.85) clearInterval(iv);
-    }, 120);
     musicBtn.classList.add('show');
+    setInterval(function () {
+      var d = musicTarget - bgm.volume;
+      if (Math.abs(d) > 0.01) bgm.volume = Math.max(0, Math.min(1, bgm.volume + d * 0.2));
+    }, 120);
   }
+
+  /* Steven 親自唸的聲音：開信時與文字同步開始，唸的時候音樂壓低，唸完音樂回升 */
+  var voice = document.getElementById('voice');
+  function unlockVoice() {
+    voice.muted = true;
+    var p = voice.play();
+    if (p && p.then) p.then(function () { voice.pause(); voice.currentTime = 0; voice.muted = false; }).catch(function () { voice.muted = false; });
+  }
+  function playVoice() {
+    voice.currentTime = 0;
+    musicTarget = 0.14;
+    var p = voice.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  voice.addEventListener('ended', function () { musicTarget = 0.85; });
   musicBtn.addEventListener('click', function () {
     if (bgm.paused) { bgm.play(); musicBtn.classList.remove('off'); }
     else { bgm.pause(); musicBtn.classList.add('off'); }
@@ -310,13 +327,14 @@
 
   seal.addEventListener('click', function () {
     startMusic();
+    unlockVoice();
     env.classList.add('open');
     setTimeout(function () {
       wrap.classList.add('gone');
       setTimeout(function () {
         wrap.style.display = 'none';
         card.classList.add('show');
-        setTimeout(function () { typeAll(blocks); }, 650);
+        setTimeout(function () { typeAll(blocks); playVoice(); }, 650);
       }, 500);
     }, 620);
   });
@@ -326,7 +344,7 @@
     endOrn.classList.remove('show');
     replay.classList.remove('show');
     document.querySelectorAll('#letter .ch.on').forEach(function (s) { s.classList.remove('on'); });
-    setTimeout(function () { typeAll(blocks); }, 350);
+    setTimeout(function () { typeAll(blocks); playVoice(); }, 350);
   });
 </script>
 </body>
