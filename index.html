@@ -134,22 +134,11 @@
     padding: 9px 22px; border-radius: 999px;
   }
   #replay.show { display: block; }
-  #musicBtn {
-    display: none; position: fixed; right: 16px; bottom: 16px; z-index: 5;
-    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
-    background: rgba(255,253,248,.9); border: 1px solid rgba(176,141,87,.65);
-    color: #96762f; font-size: 19px; line-height: 1;
-    box-shadow: 0 6px 18px rgba(120,84,70,.22);
-  }
-  #musicBtn.show { display: block; }
-  #musicBtn.off { color: #c3b096; text-decoration: line-through; }
 </style>
 </head>
 <body>
 <canvas id="dust"></canvas>
-<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
 <audio id="voice" src="voice.mp3" preload="auto"></audio>
-<button id="musicBtn" aria-label="音樂開關">♪</button>
 
 <div class="stage">
   <!-- Envelope -->
@@ -277,6 +266,12 @@
     return performance.now() - syncT0;
   }
   function syncTick() {
+    if (performance.now() - syncT0 > SIGN_T + 8000) {
+      charSpans.forEach(function (s) { s.classList.add('on'); });
+      syncIdx = charSpans.length;
+      finishSync();
+      return;
+    }
     var now = syncNow();
     while (syncIdx < charSpans.length && charSpans[syncIdx]._t <= now) {
       var s = charSpans[syncIdx];
@@ -298,49 +293,30 @@
   blocks.forEach(function (b) { b._spans.forEach(function (s) { if (s) charSpans.push(s); }); });
   charSpans.forEach(function (s, i) { s._t = i < TIMINGS.length ? TIMINGS[i] : SIGN_T; });
 
-  var bgm = document.getElementById('bgm');
-  var musicBtn = document.getElementById('musicBtn');
-  var musicTarget = 0.85, musicStarted = false;
-  function startMusic() {
-    if (musicStarted) return;
-    musicStarted = true;
-    bgm.volume = 0;
-    var p = bgm.play();
-    if (p && p.catch) p.catch(function () {});
-    musicBtn.classList.add('show');
-    setInterval(function () {
-      var d = musicTarget - bgm.volume;
-      if (Math.abs(d) > 0.01) bgm.volume = Math.max(0, Math.min(1, bgm.volume + d * 0.2));
-    }, 120);
-  }
-
   /* Steven 親自唸的聲音：開信時與文字同步開始，唸的時候音樂壓低，唸完音樂回升 */
   var voice = document.getElementById('voice');
   function unlockVoice() {
-    voice.muted = true;
-    var p = voice.play();
-    if (p && p.then) p.then(function () { voice.pause(); voice.currentTime = 0; voice.muted = false; }).catch(function () { voice.muted = false; });
+    try {
+      var p = voice.play();
+      voice.pause();
+      voice.currentTime = 0;
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
   }
   function playVoice() {
     voice.currentTime = 0;
-    musicTarget = 0.14;
     var p = voice.play();
     if (p && p.catch) p.catch(function () {});
     startSync();
   }
-  voice.addEventListener('ended', function () { musicTarget = 0.85; });
   voice.addEventListener('ended', function () {
+    if (voice.currentTime < 49) return;
     charSpans.forEach(function (s) { s.classList.add('on'); });
     syncIdx = charSpans.length;
     finishSync();
   });
-  musicBtn.addEventListener('click', function () {
-    if (bgm.paused) { bgm.play(); musicBtn.classList.remove('off'); }
-    else { bgm.pause(); musicBtn.classList.add('off'); }
-  });
 
   seal.addEventListener('click', function () {
-    startMusic();
     unlockVoice();
     env.classList.add('open');
     setTimeout(function () {
