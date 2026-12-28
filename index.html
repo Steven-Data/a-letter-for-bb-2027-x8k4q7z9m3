@@ -139,6 +139,7 @@
 <body>
 <canvas id="dust"></canvas>
 <audio id="voice" src="voice.mp3" preload="auto"></audio>
+<audio id="bgm" src="bgm.mp3" preload="auto"></audio>
 
 <div class="stage">
   <!-- Envelope -->
@@ -293,6 +294,21 @@
   blocks.forEach(function (b) { b._spans.forEach(function (s) { if (s) charSpans.push(s); }); });
   charSpans.forEach(function (s, i) { s._t = i < TIMINGS.length ? TIMINGS[i] : SIGN_T; });
 
+  /* 背景音：《那天下雨了》副歌段，很小聲地墊在語音下面 */
+  var bgm = document.getElementById('bgm');
+  function startBgm() {
+    bgm.currentTime = 0;
+    bgm.volume = 0;
+    var p = bgm.play();
+    if (p && p.catch) p.catch(function () {});
+    var v = 0;
+    var iv = setInterval(function () {
+      v = Math.min(0.85, v + 0.04);
+      bgm.volume = v;
+      if (v >= 0.85) clearInterval(iv);
+    }, 120);
+  }
+
   /* Steven 親自唸的聲音：開信時與文字同步開始，唸的時候音樂壓低，唸完音樂回升 */
   var voice = document.getElementById('voice');
   function unlockVoice() {
@@ -317,6 +333,7 @@
   });
 
   seal.addEventListener('click', function () {
+    startBgm();
     unlockVoice();
     env.classList.add('open');
     setTimeout(function () {
@@ -334,7 +351,7 @@
     endOrn.classList.remove('show');
     replay.classList.remove('show');
     document.querySelectorAll('#letter .ch.on').forEach(function (s) { s.classList.remove('on'); });
-    setTimeout(function () { playVoice(); }, 350);
+    setTimeout(function () { startBgm(); playVoice(); }, 350);
   });
 </script>
 </body>
